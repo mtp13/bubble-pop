@@ -85,6 +85,13 @@ describe("phones and tablets", () => {
   });
 });
 
+describe("scene", () => {
+  it("loads every module that the 3D scene imports", async () => {
+    const { createScene } = await import("../scene/scene.js");
+    assert.equal(typeof createScene, "function");
+  });
+});
+
 describe("style.css", () => {
   it("loads its fonts from local woff2 files that exist", () => {
     const urls = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);

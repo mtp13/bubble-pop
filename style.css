@@ -31,12 +31,21 @@ body {
 
 body {
   font-family: "Roboto Mono", monospace;
-  background: #bfe9ff;
+  background: linear-gradient(#3f8fe0, #a9dcf7 66%, #7fae3a 67%, #4f8a22);
   color: #1e3a5f;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 canvas {
@@ -78,6 +87,22 @@ canvas {
   cursor: pointer;
 }
 
+.count {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.9rem;
+  z-index: 1;
+  padding: 0.15rem 0.8rem;
+  font-size: 1.6rem;
+  background: rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.count:empty {
+  display: none;
+}
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -85,21 +110,31 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: 1.1rem;
+  width: fit-content;
+  height: fit-content;
+  max-width: min(34rem, 100% - 2rem);
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 2rem 1.75rem;
+  overflow-y: auto;
   z-index: 1;
   text-align: center;
-  background: rgb(191 233 255 / 85%);
+  background: rgb(255 255 255 / 82%);
+  border-radius: 2.5rem;
+  box-shadow:
+    0 1.2rem 3rem rgb(20 60 110 / 28%),
+    inset 0 0 0 3px rgb(255 255 255 / 75%);
 }
 
 .overlay[hidden] {
   display: none;
 }
 
-.overlay h1 {
+.overlay h2 {
   font-size: clamp(2.2rem, 9vw, 4rem);
-  color: #ec4899;
-  text-shadow: 3px 3px 0 #fff;
+  line-height: 1.1;
+  color: #c81e74;
 }
 
 .overlay p {
@@ -111,22 +146,27 @@ canvas {
   font: inherit;
   font-size: 2rem;
   color: #fff;
-  background: #22c55e;
+  background: #15803d;
   border: none;
   border-radius: 999px;
-  box-shadow: 0 6px 0 #15803d;
+  box-shadow: 0 6px 0 #0d5426;
   cursor: pointer;
 }
 
 .start:active {
   transform: translateY(4px);
-  box-shadow: 0 2px 0 #15803d;
+  box-shadow: 0 2px 0 #0d5426;
+}
+
+.start:disabled {
+  background: #55677d;
+  box-shadow: 0 6px 0 #3b4a5c;
+  cursor: progress;
 }
 
 .grownups {
   max-width: 28rem;
   font-size: 0.8rem !important;
-  opacity: 0.75;
 }
 
 button:focus-visible,
