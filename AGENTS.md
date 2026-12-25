@@ -112,11 +112,16 @@ little hands do by accident. Keep these when you change the game:
   `touchend` handler blocks a second tap within 350 ms (except on links and
   buttons), and `gesturestart` is cancelled to stop Safari's pinch zoom.
   `overscroll-behavior: none` stops pull-to-refresh.
-- **Back swipes:** a `touchstart` within 24 px of the left or right edge is
-  cancelled (except on links and buttons), since that is how Safari's
-  back/forward swipe starts. Once a game starts, `guardHistory()` pushes a
-  history entry and re-pushes it on `popstate`, so a back swipe that gets
-  through lands back on the game. The ← link still leaves.
+- **Pinches and back swipes:** every `touchstart` outside the links, buttons and
+  title card is cancelled, and so is any second finger. Cancelling
+  `gesturestart` alone doesn't reliably stop Safari's pinch to the tab overview,
+  and a touch at the edge is how its back/forward swipe starts. Once a game
+  starts, `guardHistory()` pushes a history entry and re-pushes it on
+  `popstate`, so a back swipe that gets through lands back on the game. The ←
+  link still leaves.
+- **Leaving the app:** no web page can block iOS's own swipe up from the bottom
+  (Home and the app switcher). Only Guided Access (Settings > Accessibility)
+  does.
 - **Sound:** iOS only lets audio start from a finished tap (`touchend`/`click`),
   not `pointerdown`, so `wakeAudio()` resumes the `AudioContext` on every
   finished tap and key press.
@@ -128,7 +133,7 @@ little hands do by accident. Keep these when you change the game:
   so Safari doesn't drop it.
 - **Home screen:** `manifest.webmanifest` (`display: standalone`) and the
   `apple-mobile-web-app-capable` meta let the game be added to the Home Screen,
-  where it opens full screen with no browser back swipe at all.
+  where it opens full screen with no browser back swipe or tab overview.
 
 ## Headers (`vercel.json`)
 
