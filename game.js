@@ -293,10 +293,8 @@ function initGame(scene) {
   document.addEventListener(
     "touchstart",
     (ev) => {
-      // Safari's back/forward swipe starts with a touch at the very edge.
-      const x = ev.touches[0]?.clientX ?? window.innerWidth / 2;
-      const atEdge = x < 24 || x > window.innerWidth - 24;
-      if (atEdge && !ev.target.closest?.("a, button")) ev.preventDefault();
+      const onControl = ev.target.closest?.("a, button, .overlay");
+      if (ev.touches.length > 1 || !onControl) ev.preventDefault();
     },
     { passive: false },
   );
