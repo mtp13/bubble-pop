@@ -154,8 +154,14 @@ function initGame(scene) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function resize() {
+    const oldWidth = width;
+    const oldHeight = height;
     width = window.innerWidth;
     height = window.innerHeight;
+    for (const b of bubbles) {
+      b.x *= width / oldWidth;
+      b.y *= height / oldHeight;
+    }
     scene.resize(width, height, Math.min(window.devicePixelRatio || 1, 2));
   }
   window.addEventListener("resize", resize);
@@ -180,12 +186,13 @@ function initGame(scene) {
     popped++;
     hud.textContent = `🫧 ${popped}`;
     popSound();
-    say(b.name);
     scene.pop(b, x, y, reducedMotion.matches);
     if (popped % 25 === 0) celebrate();
+    else say(b.name);
   }
 
   function celebrate() {
+    lastSpoken = 0;
     say("Hooray!");
     [0, 1, 2, 3, 4].forEach((i) =>
       setTimeout(() => tone(NOTES[i + 2], 0.5), i * 120),
