@@ -10,13 +10,15 @@ inside. There's no way to lose. It is served at
 `https://mike.pullen.dev/bubble-pop/` by the `mtp13/mike.pullen.dev` hub, which
 proxies `/bubble-pop/…` to this repo's Vercel project.
 
-Full-screen canvas game in `game.js`. Bubbles hold animal emoji; popping one
-plays a pentatonic note and says the animal's name with the browser's speech
-synthesis. Every 25 pops there's a celebration.
+The game is drawn in real-time 3D: soap bubbles drift over a sunny meadow, each
+with a 3D animal inside. Popping one plays a pentatonic note, says the animal's
+name with the browser's speech synthesis and lets the animal tumble out. Every
+25 pops there's a celebration. The mood is bright and gentle: no sudden flashes
+and nothing scary.
 
-- **Dev dependencies for tooling are allowed, runtime dependencies are not, and
-  there must never be a build step.** The browser loads `game.js` directly as a
-  classic `<script>`.
+- **There must never be a build step.** The browser loads `game.js` directly as
+  a classic `<script>`, and `game.js` imports the ES modules in `scene/`.
+  Runtime libraries are fine when they are self-hosted in `vendor/`.
 - Every asset path is **relative** (`style.css`, `fonts/…`, `favicon.png`) so
   the game works both on its own Vercel domain and under `/bubble-pop/` on the
   hub. Never use root-absolute paths like `/style.css`.
@@ -39,17 +41,67 @@ opens monthly grouped PRs for the npm dev dependencies and GitHub Actions.
 
 ## Layout
 
-| File                                                 | Purpose                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `index.html`                                         | Markup                                                                         |
-| `style.css`                                          | Styles, including the `@font-face` rules                                       |
-| `game.js`                                            | All game logic                                                                 |
-| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                      |
-| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon |
-| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                  |
-| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                      |
-| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                |
-| `tests/site.test.js`                                 | Checks assets, relative paths, the CSP, no inline code, and the phone guards   |
+| File                                                 | Purpose                                                                                 |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `index.html`                                         | Markup                                                                                  |
+| `style.css`                                          | Styles, including the `@font-face` rules                                                |
+| `game.js`                                            | Game rules, input, sound, speech and the pop counter                                    |
+| `scene/`                                             | three.js renderer (see "How `scene/` works")                                            |
+| `vendor/`                                            | Self-hosted three.js (one minified ES module) and its MIT license                       |
+| `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                               |
+| `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon          |
+| `vercel.json`, `.vercelignore`                       | CSP and cache headers, deploy rule, and deploy exclusion list                           |
+| `tests/vercel.test.js`                               | Guards the branch-deployment rule (only `master` deploys)                               |
+| `manifest.webmanifest`                               | Home-screen manifest: opens full screen (`display: standalone`)                         |
+| `tests/site.test.js`                                 | Checks assets, relative paths, scene imports, the CSP, no inline code, and the manifest |
+
+## How `scene/` works
+
+`game.js` owns the bubbles (position and radius in CSS pixels) and passes them
+to `scene.render()` each frame. It reports events with `scene.pop()`,
+`sparkle()` and `celebrate()`. The scene never changes game state, but its
+`names` list is where `game.js` gets the animals from.
+
+| File                         | Purpose                                                           |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `scene.js`                   | Entry: camera, sizes, quality control, celebration                |
+| `animals.js`                 | The 24 animals: shapes, colors, face, fur and how each one leaves |
+| `sculpt.js`                  | Turns a list of rounded shapes into one smooth mesh               |
+| `critters.js`                | Fur and glossy materials, and the pose (limbs, head, blink)       |
+| `cast.js`                    | What the animals do in a bubble and after it pops                 |
+| `bubbles.js`                 | Soap film: rainbow colors, reflections, wobble, tearing open      |
+| `effects.js`                 | Droplets, stars, hearts, mist, shadows and petals                 |
+| `letters.js`                 | The balloon letters that spell "Hooray!"                          |
+| `sky.js`, `meadow.js`        | Clouds, sunbeams and rainbow; hills, trees, grass and flowers     |
+| `environment.js`, `light.js` | The surroundings that bubbles reflect, and the shared sunlight    |
+| `post.js`, `passes.js`       | Bloom, tone mapping and grain; full-screen pass helpers           |
+| `random.js`                  | Random helpers                                                    |
+
+- One world unit at `z = 0` is one CSS pixel. Each bubble gets its own depth
+  layer so bubbles never cut through each other, and is scaled so that it still
+  covers exactly the circle that `game.js` tests taps against.
+- Everything is generated at load. There are no image files.
+- To add an animal, add an entry to `animals.js`. Check it from the front and
+  the back, in a bubble and in the grass: a toddler has to recognise it.
+- In shaders, clamp anything passed to `pow()`, and never call `smoothstep()`
+  with its first edge above the second. Both are undefined and can differ
+  between desktop and Apple GPUs.
+- `watchSpeed()` lowers the resolution (and below 0.7 turns off antialiasing) on
+  slow devices and puts it back if that didn't help, as with the 30 fps cap in
+  iOS Low Power Mode.
+- Safari can drop the WebGL context while the game is in the background. The
+  `webglcontextrestored` handler rebuilds the generated textures.
+- `prefers-reduced-motion: reduce` stops the somersaults, spins and bouncing
+  letters, calms the swaying, and cuts down particles.
+
+To update three.js, run this in an empty folder and copy the result over
+`vendor/three.module.min.js` (currently 0.188.0):
+
+```sh
+npm pack three@<version> && tar xzf three-*.tgz
+npx esbuild package/build/three.module.js --bundle --minify --format=esm \
+  --legal-comments=inline --outfile=three.module.min.js
+```
 
 ## Phones and tablets
 
@@ -84,9 +136,9 @@ little hands do by accident. Keep these when you change the game:
 `connect-src 'none'` because the game makes no network requests), `nosniff`,
 `Referrer-Policy` and `Permissions-Policy`. Because of the CSP, never add an
 inline `<script>`, `<style>` or `style=""` attribute (setting `element.style`
-from `game.js` is fine). `/`, `index.html`, `game.js` and `style.css` are sent
-with `Cache-Control: public, max-age=0, must-revalidate` so updates show up
-straight away.
+from `game.js` is fine). `/`, `index.html`, `game.js`, `style.css`, `scene/` and
+`vendor/` are sent with `Cache-Control: public, max-age=0, must-revalidate` so
+updates show up straight away.
 
 Only `master` deploys (`git.deploymentEnabled`: keep `"**": false` and
 `"master": true`), because the Vercel Hobby plan caps deployments at 100/day.
