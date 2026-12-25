@@ -1,7 +1,7 @@
 import * as THREE from "../vendor/three.module.min.js";
 import { SUN } from "./light.js";
 
-export const MAX_FILMS = 90;
+const MAX_FILMS = 90;
 const FILM_REACH = 2600;
 
 function filmTexture() {
