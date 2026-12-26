@@ -7,7 +7,7 @@
 // The hub's games share one origin, and so one CacheStorage: only ever touch
 // caches that start with PREFIX. Bump the number to drop files no longer used.
 const PREFIX = "bubble-pop-";
-const CACHE = `${PREFIX}v1`;
+const CACHE = `${PREFIX}v2`;
 
 // Everything the game needs to start with no connection.
 const FILES = [
@@ -35,9 +35,6 @@ const FILES = [
   "favicon.svg",
   "favicon.png",
   "apple-touch-icon.png",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -46,7 +43,7 @@ self.addEventListener("install", (event) => {
       .open(CACHE)
       .then((cache) =>
         cache.addAll(
-          FILES.map((file) => new Request(file, { cache: "reload" })),
+          FILES.map((file) => new Request(file, { cache: "no-cache" })),
         ),
       )
       .then(() => self.skipWaiting()),
