@@ -31,7 +31,7 @@ and nothing scary.
 npm test               # node --test tests/*.test.js
 npm run format         # prettier --write .
 npm run lint           # npm run format:check && npm run lint:html
-node --check game.js   # syntax check (CI runs this too)
+node --check game.js   # syntax check (CI runs this and sw.js too)
 python3 -m http.server 4321
 ```
 
@@ -47,6 +47,8 @@ opens monthly grouped PRs for the npm dev dependencies and GitHub Actions.
 | `style.css`                                          | Styles, including the `@font-face` rules                                                |
 | `game.js`                                            | Game rules, input, sound, speech and the pop counter                                    |
 | `scene/`                                             | three.js renderer (see "How `scene/` works")                                            |
+| `sw.js`                                              | Service worker for offline play (see "Offline")                                         |
+| `icons/`                                             | 192 and 512 PNG icons, plus a maskable one, for Android installs                        |
 | `vendor/`                                            | Self-hosted three.js (one minified ES module) and its MIT license                       |
 | `fonts/`                                             | Self-hosted Roboto Mono (woff2) and its `OFL.txt` license                               |
 | `favicon.svg`, `favicon.png`, `apple-touch-icon.png` | The game's own icon: SVG, a 48×48 PNG fallback, and an opaque 180×180 iOS icon          |
@@ -135,15 +137,27 @@ little hands do by accident. Keep these when you change the game:
   `apple-mobile-web-app-capable` meta let the game be added to the Home Screen,
   where it opens full screen with no browser back swipe or tab overview.
 
+## Offline (`sw.js`)
+
+The game installs as a PWA and plays with no connection. `game.js` registers
+`sw.js`, which caches every file in its `FILES` list and then answers requests
+network first, so deploys still show up straight away.
+
+- Add every new runtime file to `FILES`; `tests/site.test.js` checks the list.
+- The hub's games share one origin and one CacheStorage, so only touch caches
+  whose name starts with `bubble-pop-`.
+- Bump the cache number when files are removed or renamed.
+
 ## Headers (`vercel.json`)
 
 `/(.*)` gets a strict CSP (`'self'` only, no `'unsafe-inline'`, and
-`connect-src 'none'` because the game makes no network requests), `nosniff`,
+`connect-src 'self'` only so `sw.js` can fetch the game's own files), `nosniff`,
 `Referrer-Policy` and `Permissions-Policy`. Because of the CSP, never add an
 inline `<script>`, `<style>` or `style=""` attribute (setting `element.style`
-from `game.js` is fine). `/`, `index.html`, `game.js`, `style.css`, `scene/` and
-`vendor/` are sent with `Cache-Control: public, max-age=0, must-revalidate` so
-updates show up straight away.
+from `game.js` is fine). `/`, `index.html`, `game.js`, `sw.js`,
+`manifest.webmanifest`, `style.css`, `scene/` and `vendor/` are sent with
+`Cache-Control: public, max-age=0, must-revalidate` so updates show up straight
+away.
 
 Only `master` deploys (`git.deploymentEnabled`: keep `"**": false` and
 `"master": true`), because the Vercel Hobby plan caps deployments at 100/day.
