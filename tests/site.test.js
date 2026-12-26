@@ -58,7 +58,33 @@ describe("phones and tablets", () => {
         fs.existsSync(path.join(root, icon.src)),
         `Missing ${icon.src}`,
       );
+      if (icon.type === "image/png") {
+        assert.equal(pngSize(icon.src), icon.sizes, icon.src);
+      }
     }
+  });
+});
+
+describe("offline", () => {
+  it("caches every file the game is made of", () => {
+    const list = read("sw.js").match(/const FILES = \[([^\]]*)\]/)[1];
+    const cached = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const inDir = (dir, ext) =>
+      fs
+        .readdirSync(path.join(root, dir))
+        .filter((name) => name.endsWith(ext))
+        .map((name) => `${dir}/${name}`);
+    const needed = [
+      "./",
+      "manifest.webmanifest",
+      "game.js",
+      ...refs,
+      ...inDir("scene", ".js"),
+      ...inDir("vendor", ".js"),
+      ...inDir("fonts", ".woff2"),
+      ...JSON.parse(read("manifest.webmanifest")).icons.map((i) => i.src),
+    ];
+    assert.deepEqual(cached.toSorted(), [...new Set(needed)].toSorted());
   });
 });
 
@@ -93,7 +119,7 @@ describe("vercel.json headers", () => {
     for (const directive of [
       "default-src 'self'",
       "font-src 'self'",
-      "connect-src 'none'",
+      "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
       "frame-ancestors 'none'",

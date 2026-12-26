@@ -32,7 +32,7 @@ jobs:
         run: npm run lint
 
       - name: Check JavaScript syntax
-        run: node --check game.js
+        run: node --check game.js && node --check sw.js
 
       - name: Run unit & integration test suite
         run: npm test

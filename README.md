@@ -10,6 +10,9 @@ lose. Made for ages 1 to 4.
 Tap or click a bubble. Tapping empty sky makes sparkles. The corner buttons turn
 talking and sound off.
 
+Add it to the Home Screen (or install it from the browser menu) to play full
+screen. After one visit it also works offline.
+
 ## Development
 
 There's no build step. Serve the folder over HTTP:

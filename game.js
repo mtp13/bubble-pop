@@ -351,3 +351,6 @@ import("./scene/scene.js")
       "The 3D graphics could not start. Try reloading the page.";
     document.getElementById("start-btn").textContent = "Unavailable";
   });
+
+// Offline play. Browsers without service workers (or a blocked one) just play online.
+navigator.serviceWorker?.register("sw.js").catch(() => {});
