@@ -144,6 +144,9 @@ The game installs as a PWA and plays with no connection. `game.js` registers
 network first, so deploys still show up straight away.
 
 - Add every new runtime file to `FILES`; `tests/site.test.js` checks the list.
+  The install icons in `icons/` stay out: the game doesn't need them to play.
+- Install fetches with `no-cache`, so files the page has just loaded are
+  revalidated instead of downloaded again.
 - The hub's games share one origin and one CacheStorage, so only touch caches
   whose name starts with `bubble-pop-`.
 - Bump the cache number when files are removed or renamed.

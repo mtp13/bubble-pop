@@ -82,7 +82,6 @@ describe("offline", () => {
       ...inDir("scene", ".js"),
       ...inDir("vendor", ".js"),
       ...inDir("fonts", ".woff2"),
-      ...JSON.parse(read("manifest.webmanifest")).icons.map((i) => i.src),
     ];
     assert.deepEqual(cached.toSorted(), [...new Set(needed)].toSorted());
   });
